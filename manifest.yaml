@@ -1,0 +1,35 @@
+author: alixy_ai
+created_at: '2026-02-10T08:03:44.658609186Z'
+description:
+  en_US: Run read-only SQL queries on structured files from HTTP/HTTPS URLs (supports file_ref reuse within a conversation).
+  zh_Hans: 对 HTTP/HTTPS 链接的结构化文件执行只读 SQL 查询（支持会话内 file_ref 复用，避免重复下载）。
+icon: icon.svg
+label:
+  en_US: Dify Structured File Query Plugin
+  zh_Hans: Dify 结构化文件查询插件
+meta:
+  arch:
+  - amd64
+  - arm64
+  runner:
+    entrypoint: main
+    language: python
+    version: '3.12'
+  version: 0.0.5
+name: structured-file-query
+plugins:
+  tools:
+  - provider/structured-file-query.yaml
+privacy: PRIVACY.md
+resource:
+  memory: 1048576
+  permission:
+    model:
+      enabled: true
+      llm: true
+    tool:
+      enabled: true
+tags:
+- utilities
+type: plugin
+version: 0.0.5

@@ -1,0 +1,183 @@
+
+description:
+  human:
+    en_US: Run SQL on a structured file (CSV/TSV/Excel/Parquet/JSON/JSONL)
+    zh_Hans: 对结构化文件执行 SQL 查询（CSV/TSV/Excel/Parquet/JSON/JSONL）
+  llm: Execute a read-only SQL query against a structured file registered as DuckDB table 'data'.
+extra:
+  python:
+    source: tools/structured_sql_query.py
+identity:
+  author: alixy_ai
+  label:
+    en_US: Structured SQL Query
+    zh_Hans: 结构化文件 SQL 查询
+  name: structured_sql_query
+parameters:
+- form: llm
+  human_description:
+    en_US: HTTP/HTTPS URL to download a file
+    zh_Hans: HTTP/HTTPS 下载链接
+  label:
+    en_US: File URL
+    zh_Hans: 文件 URL
+  llm_description: Provide a HTTP/HTTPS URL to download and query (no auth headers supported). HTTPS is recommended.
+  name: file_url
+  required: false
+  type: string
+
+- form: llm
+  human_description:
+    en_US: File reference from structured_profile (optional)
+    zh_Hans: 来自 structured_profile 的文件引用（可选）
+  label:
+    en_US: File Ref
+    zh_Hans: 文件引用
+  llm_description: Use file_ref returned by structured_profile to reuse the same downloaded bytes within a conversation. Provide either file_url or file_ref.
+  name: file_ref
+  required: false
+  type: string
+
+- form: llm
+  human_description:
+    en_US: SQL Query (use 'data' as table name)
+    zh_Hans: SQL 查询语句（使用 'data' 作为表名）
+  label:
+    en_US: SQL Query
+    zh_Hans: SQL 查询
+  llm_description: Write a SELECT/CTE query. The table name is 'data'.
+  name: sql_query
+  required: true
+  type: string
+
+- form: llm
+  human_description:
+    en_US: File Type
+    zh_Hans: 文件类型
+  label:
+    en_US: File Type
+    zh_Hans: 文件类型
+  llm_description: auto or explicit type. If auto, detect by extension.
+  name: file_type
+  required: false
+  type: select
+  options:
+    - label: { en_US: auto }
+      value: auto
+    - label: { en_US: csv }
+      value: csv
+    - label: { en_US: tsv }
+      value: tsv
+    - label: { en_US: excel }
+      value: excel
+    - label: { en_US: parquet }
+      value: parquet
+    - label: { en_US: json }
+      value: json
+    - label: { en_US: jsonl }
+      value: jsonl
+  default: auto
+
+- form: llm
+  human_description:
+    en_US: Excel sheet name (optional)
+    zh_Hans: Excel sheet 名称（可选）
+  label:
+    en_US: Sheet Name
+    zh_Hans: Sheet 名称
+  llm_description: For Excel only. Provide sheet_name or sheet_index, not both.
+  name: sheet_name
+  required: false
+  type: string
+
+- form: llm
+  human_description:
+    en_US: Excel sheet index (optional)
+    zh_Hans: Excel sheet 索引（可选）
+  label:
+    en_US: Sheet Index
+    zh_Hans: Sheet 索引
+  llm_description: For Excel only. 0-based index. Provide sheet_name or sheet_index, not both.
+  name: sheet_index
+  required: false
+  type: number
+
+- form: llm
+  human_description:
+    en_US: JSON Lines mode (optional)
+    zh_Hans: JSON Lines 模式（可选）
+  label:
+    en_US: JSON Lines
+    zh_Hans: JSON Lines
+  llm_description: Set to true if the file is JSONL/NDJSON.
+  name: json_lines
+  required: false
+  type: select
+  options:
+    - label: { en_US: "true" }
+      value: true
+    - label: { en_US: "false" }
+      value: false
+  default: false
+
+- form: llm
+  human_description:
+    en_US: Output Format
+    zh_Hans: 输出格式
+  label:
+    en_US: Output Format
+    zh_Hans: 输出格式
+  llm_description: json or markdown.
+  name: output_format
+  required: false
+  type: select
+  options:
+    - label: { en_US: json }
+      value: json
+    - label: { en_US: markdown }
+      value: markdown
+  default: markdown
+
+- form: llm
+  human_description:
+    en_US: Max rows returned
+    zh_Hans: 最大返回行数
+  label:
+    en_US: Max Rows
+    zh_Hans: 最大行数
+  llm_description: Return at most this many rows (1-5000). Extra rows are truncated.
+  name: max_rows
+  required: false
+  type: number
+  default: 200
+
+- form: llm
+  human_description:
+    en_US: Enforce SELECT-only
+    zh_Hans: 仅允许 SELECT
+  label:
+    en_US: Enforce SELECT-only
+    zh_Hans: 仅允许 SELECT
+  llm_description: If true, only allow SELECT/CTE queries (recommended).
+  name: enforce_select
+  required: false
+  type: select
+  options:
+    - label: { en_US: "true" }
+      value: true
+    - label: { en_US: "false" }
+      value: false
+  default: true
+
+- form: llm
+  human_description:
+    en_US: Max download size (MB)
+    zh_Hans: 最大下载大小（MB）
+  label:
+    en_US: Max Download MB
+    zh_Hans: 最大下载 MB
+  llm_description: Maximum allowed size for uploaded or remote files.
+  name: max_download_mb
+  required: false
+  type: number
+  default: 20

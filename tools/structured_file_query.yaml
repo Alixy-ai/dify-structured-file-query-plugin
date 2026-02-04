@@ -1,0 +1,103 @@
+
+
+description:
+  human:
+    en_US: Run SQL queries on a CSV from a URL (or file_ref)
+    zh_Hans: 对 URL（或 file_ref）的 CSV 执行 SQL 查询
+  llm: Execute SQL queries on a single CSV file and return results as JSON or Markdown
+extra:
+  python:
+    source: tools/structured_file_query.py
+identity:
+  author: alixy_ai
+  label:
+    en_US: Structured File Query
+    zh_Hans: 结构化文件查询工具
+  name: structured_file_query
+parameters:
+- form: llm
+  human_description:
+    en_US: HTTP/HTTPS URL to download a CSV
+    zh_Hans: HTTP/HTTPS 下载链接（CSV）
+  label:
+    en_US: File URL
+    zh_Hans: 文件 URL
+  llm_description: Provide a HTTP/HTTPS URL for a CSV file (no auth headers supported). HTTPS is recommended. Provide either file_url or file_ref.
+  name: file_url
+  required: false
+  type: string
+
+- form: llm
+  human_description:
+    en_US: File reference from structured_profile (optional)
+    zh_Hans: 来自 structured_profile 的文件引用（可选）
+  label:
+    en_US: File Ref
+    zh_Hans: 文件引用
+  llm_description: Use file_ref returned by structured_profile to reuse the same downloaded bytes within a conversation. Provide either file_url or file_ref.
+  name: file_ref
+  required: false
+  type: string
+
+- form: llm
+  human_description:
+    en_US: SQL Query (use 'data' as table name)
+    zh_Hans: SQL 查询语句（使用 'data' 作为表名）
+  label:
+    en_US: SQL Query
+    zh_Hans: SQL 查询
+  llm_description: Write a SQL query. 
+  name: sql_query
+  required: true
+  type: string
+
+- form: llm
+  human_description:
+    en_US: Output Format
+    zh_Hans: 输出格式
+  label:
+    en_US: Output Format
+    zh_Hans: 输出格式
+  llm_description: Output file format (json, markdown)
+  name: output_format
+  required: false
+  type: select
+  options: 
+    - label:
+        en_US: json
+      value: json
+    - label:
+        en_US: markdown
+      value: markdown
+  default: markdown
+
+- form: llm
+  human_description:
+    en_US: Max rows returned
+    zh_Hans: 最大返回行数
+  label:
+    en_US: Max Rows
+    zh_Hans: 最大行数
+  llm_description: Return at most this many rows (1-5000). Extra rows are truncated.
+  name: max_rows
+  required: false
+  type: number
+  default: 200
+
+- form: llm
+  human_description:
+    en_US: Enforce SELECT-only
+    zh_Hans: 仅允许 SELECT
+  label:
+    en_US: Enforce SELECT-only
+    zh_Hans: 仅允许 SELECT
+  llm_description: If true, only allow SELECT/CTE queries (recommended).
+  name: enforce_select
+  required: false
+  type: select
+  options:
+    - label: { en_US: "true" }
+      value: true
+    - label: { en_US: "false" }
+      value: false
+  default: true

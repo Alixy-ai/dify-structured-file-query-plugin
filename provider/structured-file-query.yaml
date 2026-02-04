@@ -5,7 +5,7 @@ identity:
   author: alixy_ai
   description:
     en_US: Run read-only SQL queries on structured files from HTTP/HTTPS URLs (supports file_ref reuse within a conversation).
-    zh_Hans: 对 HTTP/HTTPS 链接的结构化文件执行只读 SQL 查询（支持会话内 file_ref 复用，避免重复下载）。
+    zh_Hans: 对 HTTP/HTTPS 链接的结构化文件执行只读 SQL 查询。
   icon: icon.svg
   label:
     en_US: Dify Structured File Query Plugin

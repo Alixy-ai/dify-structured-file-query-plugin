@@ -40,24 +40,24 @@ parameters:
 
 - form: llm
   human_description:
-    en_US: SQL Query (use 'data' as table name)
-    zh_Hans: SQL 查询语句（使用 'data' 作为表名）
+    en_US: SQL Query (use 'data' as table name). Preferred parameter name is sql_query; sql is also accepted for compatibility.
+    zh_Hans: SQL 查询语句（使用 'data' 作为表名）。推荐参数名为 sql_query；为兼容性也接受 sql。
   label:
     en_US: SQL Query
     zh_Hans: SQL 查询
-  llm_description: Write a SELECT/CTE query. The table name is 'data'.
+  llm_description: Write a SELECT/CTE query. The table name is 'data'. Prefer sql_query; sql is also accepted as a legacy alias.
   name: sql_query
   required: true
   type: string
 
 - form: llm
   human_description:
-    en_US: File Type
-    zh_Hans: 文件类型
+    en_US: File Type. Use excel/xlsx/xls for Excel files.
+    zh_Hans: 文件类型。Excel 文件可使用 excel/xlsx/xls。
   label:
     en_US: File Type
     zh_Hans: 文件类型
-  llm_description: auto or explicit type. If auto, detect by extension.
+  llm_description: auto or explicit type. Excel aliases excel/xlsx/xls are all accepted. If auto, detect from extension and file content.
   name: file_type
   required: false
   type: select
@@ -70,6 +70,10 @@ parameters:
       value: tsv
     - label: { en_US: excel }
       value: excel
+    - label: { en_US: xlsx }
+      value: xlsx
+    - label: { en_US: xls }
+      value: xls
     - label: { en_US: parquet }
       value: parquet
     - label: { en_US: json }

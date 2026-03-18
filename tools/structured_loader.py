@@ -7,6 +7,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+import zipfile
 from dataclasses import dataclass
 from typing import Any, Optional
 
@@ -131,8 +132,13 @@ def load_content_from_upload_or_url(
         if cached is None:
             raise StructuredFileError("CACHE_MISS", "file_ref not found in cache for this plugin instance.")
         meta = dict(cached.meta)
+        meta["file_type"] = _normalize_file_type(meta.get("file_type"))
         meta["file_ref"] = cached.file_ref
-        return LoadedContent(content_bytes=cached.content_bytes, file_type=cached.file_type, meta=meta)
+        return LoadedContent(
+            content_bytes=cached.content_bytes,
+            file_type=_normalize_file_type(cached.file_type),
+            meta=meta,
+            )
 
     if uploaded_file is not None:
         blob = getattr(uploaded_file, "blob", None)
@@ -153,8 +159,13 @@ def load_content_from_upload_or_url(
             cached = _cache_get_by_ref(existing_ref)
             if cached is not None:
                 meta = dict(cached.meta)
+                meta["file_type"] = _normalize_file_type(meta.get("file_type"))
                 meta["file_ref"] = cached.file_ref
-                return LoadedContent(content_bytes=cached.content_bytes, file_type=cached.file_type, meta=meta)
+                return LoadedContent(
+                    content_bytes=cached.content_bytes,
+                    file_type=_normalize_file_type(cached.file_type),
+                    meta=meta,
+                )
 
         content_bytes, inferred_ext, source_name = _download_public_url_bytes(
             file_url,
@@ -163,9 +174,9 @@ def load_content_from_upload_or_url(
             max_redirects=max_redirects,
         )
 
-    normalized_type = (file_type or "auto").strip().lower()
+    normalized_type = _normalize_file_type(file_type)
     if normalized_type == "auto":
-        normalized_type = _infer_type_from_extension(inferred_ext)
+        normalized_type = _infer_type_from_content_or_extension(content_bytes, inferred_ext)
 
     meta: dict[str, Any] = {
         "source_name": source_name,
@@ -239,6 +250,13 @@ def _normalize_extension(extension: str) -> str:
     return ext
 
 
+def _normalize_file_type(file_type: str | None) -> str:
+    normalized = (file_type or "auto").strip().lower()
+    if normalized in {"xlsx", "xls"}:
+        return "excel"
+    return normalized
+
+
 def _infer_type_from_extension(ext: str) -> str:
     ext = _normalize_extension(ext)
     if ext in {".csv"}:
@@ -254,6 +272,59 @@ def _infer_type_from_extension(ext: str) -> str:
     if ext in {".jsonl", ".ndjson"}:
         return "jsonl"
     return "csv"
+
+
+def _infer_type_from_content_or_extension(content_bytes: bytes, ext: str) -> str:
+    sniffed = _infer_type_from_content(content_bytes)
+    if sniffed in {"excel", "parquet"}:
+        return sniffed
+
+    normalized_ext = _normalize_extension(ext)
+    if normalized_ext in {".csv", ".tsv", ".xlsx", ".xls", ".parquet", ".json", ".jsonl", ".ndjson"}:
+        return _infer_type_from_extension(normalized_ext)
+
+    if sniffed is not None:
+        return sniffed
+    return "csv"
+
+
+def _infer_type_from_content(content_bytes: bytes) -> str | None:
+    head = content_bytes[:8192]
+    if head.startswith(b"PK\x03\x04") and _looks_like_xlsx(content_bytes):
+        return "excel"
+    if head.startswith(b"\xD0\xCF\x11\xE0\xA1\xB1\x1A\xE1"):
+        return "excel"
+    if head[:4] == b"PAR1" or content_bytes[-4:] == b"PAR1":
+        return "parquet"
+
+    try:
+        text_sample = head.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        return None
+
+    stripped_text = text_sample.lstrip()
+    if not stripped_text:
+        return None
+
+    non_empty_lines = [line.lstrip() for line in stripped_text.splitlines() if line.strip()]
+    if len(non_empty_lines) >= 2 and not stripped_text.startswith("["):
+        probe_lines = non_empty_lines[: min(3, len(non_empty_lines))]
+        if all(line[:1] in {"{", "["} for line in probe_lines):
+            return "jsonl"
+
+    if stripped_text[:1] in {"{", "["}:
+        return "json"
+    return None
+
+
+def _looks_like_xlsx(content_bytes: bytes) -> bool:
+    try:
+        with zipfile.ZipFile(io.BytesIO(content_bytes)) as archive:
+            names = set(archive.namelist())
+    except zipfile.BadZipFile:
+        return False
+
+    return "[Content_Types].xml" in names and "xl/workbook.xml" in names
 
 
 def _load_dataframe(

@@ -152,7 +152,7 @@ def _json_safe_value(value: Any) -> Any:
 
 
 def _suggest_queries(columns: Any) -> list[str]:
-    cols = [str(c) for c in (columns or [])]
+    cols = [str(c) for c in ([] if columns is None else columns)]
     first_cols = ", ".join(cols[:5]) if cols else "*"
     return [
         "SELECT COUNT(*) AS row_count FROM data",

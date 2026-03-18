@@ -35,6 +35,8 @@ class StructuredSqlQueryTool(Tool):
         file_ref: str | None = (tool_parameters.get("file_ref") or "").strip() or None
 
         sql_query: str = (tool_parameters.get("sql_query") or "").strip()
+        if not sql_query:
+            sql_query = (tool_parameters.get("sql") or "").strip()
         output_format: str = (tool_parameters.get("output_format") or "markdown").strip().lower()
 
         file_type: str = (tool_parameters.get("file_type") or "auto").strip().lower()

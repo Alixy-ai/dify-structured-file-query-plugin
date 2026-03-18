@@ -63,3 +63,16 @@ def test_profile_relation_handles_many_rows_quickly():
 
     assert payload["row_count"] == n
     assert len(payload["sample"]) == 5
+
+
+def test_relation_from_bytes_handles_semicolon_delimited_csv():
+    csv_bytes = b"a;b\n1;2\n3;4\n"
+    con = duckdb.connect(":memory:")
+    try:
+        rel = relation_from_bytes(con, csv_bytes, file_type="csv")
+        result = rel.fetchall()
+    finally:
+        con.close()
+
+    assert rel.columns == ["a", "b"]
+    assert result == [(1, 2), (3, 4)]

@@ -18,8 +18,13 @@ def relation_from_bytes(
     file_type = (file_type or "csv").strip().lower()
     buf = io.BytesIO(content_bytes)
 
-    if file_type in {"csv", "tsv"}:
-        delim = delimiter if delimiter is not None else ("," if file_type == "csv" else "\t")
+    if file_type == "csv":
+        if delimiter is not None:
+            return con.read_csv(buf, delimiter=delimiter)
+        return con.read_csv(buf)
+
+    if file_type == "tsv":
+        delim = delimiter if delimiter is not None else "\t"
         return con.read_csv(buf, delimiter=delim)
 
     if file_type == "parquet":

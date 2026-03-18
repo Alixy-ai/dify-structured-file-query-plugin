@@ -40,12 +40,12 @@ parameters:
 
 - form: llm
   human_description:
-    en_US: File Type
-    zh_Hans: 文件类型
+    en_US: File Type. Use excel/xlsx/xls for Excel files.
+    zh_Hans: 文件类型。Excel 文件可使用 excel/xlsx/xls。
   label:
     en_US: File Type
     zh_Hans: 文件类型
-  llm_description: auto or explicit type. If auto, detect by extension.
+  llm_description: auto or explicit type. Excel aliases excel/xlsx/xls are all accepted. If auto, detect from extension and file content.
   name: file_type
   required: false
   type: select
@@ -58,6 +58,10 @@ parameters:
       value: tsv
     - label: { en_US: excel }
       value: excel
+    - label: { en_US: xlsx }
+      value: xlsx
+    - label: { en_US: xls }
+      value: xls
     - label: { en_US: parquet }
       value: parquet
     - label: { en_US: json }
